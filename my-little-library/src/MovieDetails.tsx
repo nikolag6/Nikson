@@ -41,6 +41,7 @@ export default function MovieDetails({ movie }: { movie: Movie }) {
   const seriesNumber = getText(movie, "nr_seri");
   const author = getText(movie, "author");
   const seasons = getText(movie, "seasons");
+  const seasonNumber = getText(movie, "season_number");
   const created = getText(movie, "created");
   const modified = getText(movie, "last_modified");
   const note = stripCoverFromBody(movie.body);
@@ -93,6 +94,7 @@ export default function MovieDetails({ movie }: { movie: Movie }) {
           {badges.length > 0 && <Chips items={badges} />}
 
           {author && <p className="details-line">By {author}</p>}
+          {seasonNumber && <p className="details-line">Season {seasonNumber}</p>}
           {seasons && <p className="details-line">{seasons} seasons</p>}
 
           {series && (
