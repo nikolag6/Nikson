@@ -61,7 +61,7 @@ function MovieGrid({
 
           <div className="movie-meta">
             <div className="movie-title" title={movie.title}>
-              {movie.title}
+              {movie.title}{getMediaType(movie) === "tv" && movie.frontmatter?.season_number != null ? ` · Season ${movie.frontmatter.season_number}` : ""}
             </div>
             <div className="movie-sub">
               <span>{movie.year || "—"}</span>
@@ -86,7 +86,7 @@ function MovieList({ movies, onSelect }: { movies: Movie[]; onSelect: (movie: Mo
           {movie.poster ? <img src={movie.poster} alt="" loading="lazy" /> : <span className="movie-list-placeholder"><ImageIcon size={18} /></span>}
           <span className="movie-list-copy">
             <strong>{movie.title}</strong>
-            <small>{getMediaType(movie) === "book" ? "Book" : getMediaType(movie) === "tv" ? "TV Series" : "Movie"}{getLastWatched(movie) ? " · Finished " + new Date(getLastWatched(movie)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""}</small>
+            <small>{getMediaType(movie) === "book" ? "Book" : getMediaType(movie) === "tv" ? `TV Series${movie.frontmatter?.season_number != null ? ` · Season ${movie.frontmatter.season_number}` : ""}` : "Movie"}{getLastWatched(movie) ? " · Finished " + new Date(getLastWatched(movie)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : ""}</small>
           </span>
           <span className="movie-list-rating"><Star size={14} fill="currentColor" />{getRating(movie)?.toFixed(0) ?? "—"}</span>
         </button>
@@ -147,6 +147,7 @@ export default function App() {
   const [finishedOn, setFinishedOn] = useState("");
   const [author, setAuthor] = useState("");
   const [seasons, setSeasons] = useState("");
+  const [seasonNumber, setSeasonNumber] = useState("");
   const [coverMode, setCoverMode] = useState<"url" | "file">("url");
   const [entryMediaType, setEntryMediaType] = useState<"book" | "movie" | "tv">("movie");
 
@@ -464,6 +465,7 @@ const averageRating = watchedMovies.length
     setFinishedOn("");
     setAuthor("");
     setSeasons("");
+    setSeasonNumber("");
     setCoverMode("url");
     setEntryMediaType(mediaSection === "books" ? "book" : mediaSection === "tv" ? "tv" : "movie");
     setShowEditor(true);
@@ -480,6 +482,7 @@ const averageRating = watchedMovies.length
     setFinishedOn([...getWatchedDates(movie)].sort().reverse()[0] ?? "");
     setAuthor(String(movie.frontmatter?.author ?? ""));
     setSeasons(String(movie.frontmatter?.seasons ?? ""));
+    setSeasonNumber(String(movie.frontmatter?.season_number ?? ""));
     setCoverMode("url");
     setEntryMediaType(getMediaType(movie));
     setShowEditor(true);
@@ -510,7 +513,7 @@ if (!isValidRating(rating)) {
     setLoading(true);
 
     try {
-      const result = await saveMovie(settings, editing, { title, year: editing?.year ?? "", rating, poster, note, finishedOn, author, seasons, mediaType: effectiveMediaType });
+      const result = await saveMovie(settings, editing, { title, year: editing?.year ?? "", rating, poster, note, finishedOn, author, seasons, seasonNumber, mediaType: effectiveMediaType });
       registerChange(result.movie, result.removedPath);
       setShowEditor(false);
       if (result.warning) setError(result.warning);
@@ -1004,7 +1007,7 @@ if (!isValidRating(rating)) {
 
             {!editing && mediaSection === "all" && <label>Type<select value={entryMediaType} onChange={e => setEntryMediaType(e.target.value as typeof entryMediaType)}><option value="movie">Movie</option><option value="book">Book</option><option value="tv">TV Series</option></select></label>}
             {((editing && getMediaType(editing) === "book") || (!editing && entryMediaType === "book")) && <label>Author *<input value={author} onChange={e => setAuthor(e.target.value)} placeholder="Author name" /></label>}
-            {((editing && getMediaType(editing) === "tv") || (!editing && entryMediaType === "tv")) && <label>Seasons<input type="number" min="1" value={seasons} onChange={e => setSeasons(e.target.value)} placeholder="Number of seasons" /></label>}
+            {((editing && getMediaType(editing) === "tv") || (!editing && entryMediaType === "tv")) && <label>Season number<input type="number" min="1" step="1" value={seasonNumber} onChange={e => setSeasonNumber(e.target.value)} placeholder="e.g. 1" /></label>}
             <div className="two-col">
               <label>
                 Rating
