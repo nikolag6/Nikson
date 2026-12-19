@@ -182,7 +182,7 @@ export type SaveResult = {
 export async function saveMovie(
   s: Settings,
   movie: Movie | null,
-  values: { title: string; year: string; rating: string; poster: string; note: string; finishedOn?: string; author?: string; seasons?: string; mediaType?: "book" | "movie" | "tv" }
+  values: { title: string; year: string; rating: string; poster: string; note: string; finishedOn?: string; author?: string; seasons?: string; seasonNumber?: string; mediaType?: "book" | "movie" | "tv" }
 ): Promise<SaveResult> {
   const title = sanitizeFilename(values.title);
   const year = values.year.trim();
@@ -195,7 +195,10 @@ export async function saveMovie(
 
   const folder = cleanFolder(s.folder);
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "untitled";
-  const targetPath = `${folder}/${mediaType}/${slug}.md`;
+  const seasonNumber = mediaType === "tv" && values.seasonNumber?.trim() ? Number(values.seasonNumber) : null;
+  if (seasonNumber !== null && (!Number.isInteger(seasonNumber) || seasonNumber < 1)) throw new Error("Season number must be a positive whole number.");
+  const seasonSuffix = seasonNumber === null ? "" : `-season-${seasonNumber}`;
+  const targetPath = `${folder}/${mediaType}/${slug}${seasonSuffix}.md`;
   const oldPath = movie?.path || "";
   const poster = values.poster.trim().replace(/^http:\/\//i, "https://");
   const database = await readDatabase(s);
@@ -212,7 +215,9 @@ export async function saveMovie(
   frontmatter.tags = Array.from(new Set([...((Array.isArray(frontmatter.tags) ? frontmatter.tags : []) as string[]), mediaType]));
   frontmatter.year = movie ? (movie.frontmatter?.year ?? (year ? Number(year) : null)) : null;
   if (mediaType === "book") frontmatter.author = values.author?.trim() || null;
-  if (mediaType === "tv") frontmatter.seasons = values.seasons?.trim() ? Number(values.seasons) : null;
+  if (mediaType === "tv" && seasonNumber !== null) frontmatter.season_number = seasonNumber;
+  else if (mediaType === "tv" && !movie) frontmatter.season_number = null;
+  if (mediaType === "tv" && values.seasons?.trim()) frontmatter.seasons = Number(values.seasons);
   frontmatter.rating = values.rating.trim() === "" ? null : Number(values.rating);
   frontmatter.cover = poster || null;
   if (values.finishedOn && /^\d{4}-\d{2}-\d{2}$/.test(values.finishedOn)) {
