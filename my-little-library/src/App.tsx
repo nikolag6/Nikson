@@ -347,7 +347,9 @@ export default function App() {
 
   const monthlyActivity = useMemo(() => {
     return Array.from({ length: 12 }, (_, index) => {
-      const watches = yearWatches.filter(({ date }) => Number(date.slice(5, 7)) === index + 1);
+      const watches = yearWatches
+        .filter(({ date }) => Number(date.slice(5, 7)) === index + 1)
+        .sort((a, b) => a.date.localeCompare(b.date) || a.movie.title.localeCompare(b.movie.title));
       return { month: index, count: watches.length, watches };
     });
   }, [yearWatches]);
