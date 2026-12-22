@@ -131,7 +131,7 @@ export default function App() {
   const [selectedStatsYear, setSelectedStatsYear] = useState(new Date().getFullYear());
   const [filter, setFilter] = useState<"all" | "watched" | "backlog" | "notFinished">("all");
   const [selectedReleaseYear, setSelectedReleaseYear] = useState("all");
-  const [sortBy, setSortBy] = useState<"recent" | "oldest" | "ratingHigh" | "ratingLow" | "title">("ratingHigh");
+  const [sortBy, setSortBy] = useState<"recent" | "oldest" | "ratingHigh" | "ratingLow" | "title">("recent");
   const [minimumRating, setMinimumRating] = useState("all");
 
   const [showSettings, setShowSettings] = useState(false);
